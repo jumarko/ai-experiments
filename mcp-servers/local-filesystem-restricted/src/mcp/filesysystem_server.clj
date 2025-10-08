@@ -12,9 +12,7 @@
 (defn expand-path
   "Expand ~ to user home directory"
   [path]
-  (if (str/starts-with? path "~")
-    (str/replace path #"^~" (System/getProperty "user.home"))
-    path))
+  (str/replace path #"^~" (System/getProperty "user.home")))
 
 (defn validate-path
   "Validate that the path is within allowed directories"
@@ -220,8 +218,8 @@
 
 (defn handle-tool-call
   "Handle tool calls"
-  [name arguments]
-  (case name
+  [tool-name arguments]
+  (case tool-name
     "read_file" (read-file-tool (:path arguments))
     "write_file" (write-file-tool (:path arguments) (:content arguments))
     "list_directory" (list-directory-tool (:path arguments))
@@ -231,13 +229,13 @@
     "search_files" (search-files-tool (:directory arguments)
                                      (:pattern arguments)
                                      (:recursive arguments false))
-    {:error (str "Unknown tool: " name)}))
+    {:error (str "Unknown tool: " tool-name)}))
 
 (defn handle-request
   "Handle incoming JSON-RPC requests"
   [request]
   (let [method (:method request)
-        params (:params request)
+        {tool-name :name args :arguments :as params} (:params request)
         id (:id request)]
     (case method
       "initialize"
@@ -254,9 +252,7 @@
        :result {:tools tools}}
 
       "tools/call"
-      (let [tool-name (get-in params [:name])
-            arguments (get-in params [:arguments])
-            result (handle-tool-call tool-name arguments)]
+      (let [result (handle-tool-call tool-name args )]
         {:jsonrpc "2.0"
          :id id
          :result (if (:error result)
@@ -292,3 +288,10 @@
           (binding [*out* *err*]
             (println "Error processing request:" (.getMessage e)))))
       (recur))))
+
+
+(comment
+  (reset! allowed-directories [])
+
+  ;;
+  )
