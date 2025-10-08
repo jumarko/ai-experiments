@@ -1,0 +1,11 @@
+{:paths ["src"]
+ :deps {org.clojure/clojure {:mvn/version "1.11.1"}
+        org.clojure/data.json {:mvn/version "2.4.0"}}
+ :aliases
+ {:run {:main-opts ["-m" "mcp.filesystem-server"]}
+  :uberjar {:replace-deps {com.github.seancorfield/depstar {:mvn/version "2.1.303"}}
+            :exec-fn hf.depstar/uberjar
+            :exec-args {:aot true
+                        :jar "target/filesystem-mcp-server.jar"
+                        :main-class mcp.filesystem-server
+                        :sync-pom true}}}}
