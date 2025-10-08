@@ -49,3 +49,46 @@ File Operations:
 ✅ Get file metadata
 ✅ Search with wildcards
 
+
+
+## Build & Run
+
+### Build uberjar & run it
+
+```
+$ clj -X:uberjar
+...
+Building uber jar: target/filesystem-mcp-server.jar
+
+$ MCP_FILESYSTEM_ALLOWED_DIRS=/Users/jumar/.clojure java -jar target/filesystem-mcp-server.jar
+Filesystem MCP Server starting...
+Allowed directories: [/Users/jumar/.clojure]
+```
+
+### Run with clojure
+
+```
+$ MCP_FILESYSTEM_ALLOWED_DIRS=/Users/jumar/.clojure clojure -M:run
+
+Filesystem MCP Server starting...
+Allowed directories: [/Users/jumar/.clojure]
+```
+
+
+## Configure Claude Desktop 
+
+Save the following JSON in the `~/Library/Application Support/Claude/claude_desktop_config.json` file.
+
+```
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "/Users/jumar/.jenv/shims/java",
+      "args": ["-jar", "/Users/jumar/workspace/ai-experiments/mcp-servers/local-filesystem-restricted/target/filesystem-mcp-server.jar"],
+      "env": {
+        "MCP_FILESYSTEM_ALLOWED_DIRS": "/Users/jumar/.clojure"
+      }
+    }
+  }
+}
+```

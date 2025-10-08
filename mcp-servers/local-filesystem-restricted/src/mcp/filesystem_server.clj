@@ -2,6 +2,7 @@
   "Implements a very basic MCP server inspired by https://medium.com/@kikimiumiu/i-built-my-first-mcp-server-and-now-claude-controls-my-files-safely-11b8d0ea37bd.
   It gives access ONLY to the directories specified in the 'MCP_FILESYSTEM_ALLOWED_DIRS' env var.
   Multiple directories must be separated by ':'."
+  (:gen-class)
   (:require [clojure.data.json :as json]
             [clojure.java.io :as io]
             [clojure.string :as str])
