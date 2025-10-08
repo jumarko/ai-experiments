@@ -1,4 +1,7 @@
 (ns mcp.filesystem-server
+  "Implements a very basic MCP server inspired by https://medium.com/@kikimiumiu/i-built-my-first-mcp-server-and-now-claude-controls-my-files-safely-11b8d0ea37bd.
+  It gives access ONLY to the directories specified in the 'MCP_FILESYSTEM_ALLOWED_DIRS' env var.
+  Multiple directories must be separated by ':'."
   (:require [clojure.data.json :as json]
             [clojure.java.io :as io]
             [clojure.string :as str])
@@ -37,14 +40,20 @@
         (if-not (.isFile file)
           {:error (str "Path is not a file: " path)}
           (try
-            {:content [{:type "text"
-                       :text (str "Contents of " path ":\n\n" (slurp file))}]}
+            {:content [{:type "text" :text (str "Contents of " path ":\n\n" (slurp file))}]}
             (catch Exception e
               (let [size (.length file)]
                 {:content [{:type "text"
+                            ;; TODO: the error msg might be misleading
                            :text (str "Binary file " path " (" size " bytes) - cannot display as text")}]}))))))
     (catch Exception e
       {:error (.getMessage e)})))
+
+(comment
+  (reset! allowed-directories (mapv expand-path ["~/.clojure"]))
+  (read-file-tool "/Users/jumar/.clojure/deps.edn")
+  )
+
 
 (defn write-file-tool
   "Write content to a file"
@@ -270,7 +279,7 @@
   ;; Configure allowed directories from environment variable
   (when-let [custom-dirs (System/getenv "MCP_FILESYSTEM_ALLOWED_DIRS")]
     (reset! allowed-directories
-            (map expand-path (str/split custom-dirs #":"))))
+            (mapv expand-path (str/split custom-dirs #":"))))
 
   (binding [*out* *err*]
     (println "Filesystem MCP Server starting...")
